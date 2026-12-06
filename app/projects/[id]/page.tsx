@@ -24,15 +24,16 @@ export default function ProjectDetailPage() {
   const pending = requests.filter(item => item.projectId === project.id && item.status === "pending"); 
   const candidates = profiles.filter(profile => !project.memberIds.includes(profile.id));
 
-  const request = (event: React.FormEvent<HTMLFormElement>) => { 
-    event.preventDefault(); 
-    addRequest({ id: `request-${Date.now()}`, projectId: project.id, profileId: currentProfileId, status: "pending", note: String(new FormData(event.currentTarget).get("note") || "I’d love to learn more and see how I can contribute.") }); 
-    setOpen(false); 
+  const request = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const note = String(new FormData(event.currentTarget).get("note") || "I’d love to learn more and see how I can contribute.");
+    setOpen(false);
+    await addRequest({ id: `request-${Date.now()}`, projectId: project.id, profileId: currentProfileId, status: "pending", note });
     setToast("Your request to join has been sent to the project head.");
   };
 
-  const handleResolve = (requestId: string, decision: "accepted" | "declined") => {
-    resolveRequest(requestId, decision);
+  const handleResolve = async (requestId: string, decision: "accepted" | "declined") => {
+    await resolveRequest(requestId, decision);
     setToast(decision === "accepted" ? "Member added to project team!" : "Request declined.");
   };
 

@@ -17,11 +17,11 @@ export default function EditProfilePage() {
   const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setForm(value => value ? { ...value, [key]: e.target.value } : value); 
   const list = (value: string) => value.split(",").map(item => item.trim()).filter(Boolean);
 
-  const save = (e: React.FormEvent) => { 
-    e.preventDefault(); 
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
     setSaving(true);
-    const skills = list(form.skills); 
-    updateProfile({ ...profile, name: form.name.trim(), role: form.role.trim(), department: form.department.trim(), year: form.year.trim(), location: form.location.trim(), bio: form.bio.trim(), skills, skillLevels: skills.map((skill, index) => ({ skill, level: profile.skillLevels.find(item => item.skill === skill)?.level ?? Math.max(65, 85 - index * 7) })), interests: list(form.interests), availability: form.availability }); 
+    const skills = list(form.skills);
+    await updateProfile({ ...profile, name: form.name.trim(), role: form.role.trim(), department: form.department.trim(), year: form.year.trim(), location: form.location.trim(), bio: form.bio.trim(), skills, skillLevels: skills.map((skill, index) => ({ skill, level: profile.skillLevels.find(item => item.skill === skill)?.level ?? Math.max(65, 85 - index * 7) })), interests: list(form.interests), availability: form.availability });
     setSavedNotice(true);
     setTimeout(() => {
       router.push(`/profile/${profile.id}`);

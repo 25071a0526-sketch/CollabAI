@@ -23,12 +23,14 @@ export default function ChatPage() {
 
   const thread = messages.filter(message => message.projectId === project.id); 
   const attachFile = (type: "file" | "image", event: React.ChangeEvent<HTMLInputElement>) => { const file = event.target.files?.[0]; if (file) setAttachment({ type, name: file.name }); event.target.value = ""; };
-  const send = (e: React.FormEvent) => { 
-    e.preventDefault(); 
-    if (!text.trim() && !attachment) return; 
-    sendMessage({ id: `message-${Date.now()}`, projectId: project.id, fromId: currentProfileId, content: text.trim() || "Shared an attachment", sentAt: new Date().toISOString(), attachment }); 
-    setText(""); 
-    setAttachment(undefined); 
+  const send = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!text.trim() && !attachment) return;
+    const content = text.trim() || "Shared an attachment";
+    const pendingAttachment = attachment;
+    setText("");
+    setAttachment(undefined);
+    await sendMessage({ id: `message-${Date.now()}`, projectId: project.id, fromId: currentProfileId, content, sentAt: new Date().toISOString(), attachment: pendingAttachment });
   };
 
   return <section className="mx-auto max-w-content px-5 py-8 md:px-8">
